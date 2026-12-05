@@ -9,7 +9,7 @@ This direction supersedes the earlier Skiper-inspired notebook treatment.
 An 880px browsing measure, generous outer margins, and a restrained grey surface.
 The homepage contains an unframed drawing followed by six dated post titles.
 The drawing is centred within the content column on both desktop and mobile.
-The drawing is 책가도; its compartments are filled anew on each load.
+The drawing is Seoul from 노들섬, facing the sun or the moon where it really is.
 
 The header contains only the Korean wordmark and three lowercase section links.
 The footer contains copyright, GitHub, source, and the theme control.
@@ -57,15 +57,20 @@ highlighting continue to follow the selected preference.
 
 ## Drawing and interaction
 
-The drawing is a hairline figure, in the style and on the engine of
-@lucasmarkes/hairline: an isometric line drawing of rounded solids in one stroke, in
-four weights taken from paper and ink, that answers the pointer. 책가도 is a Joseon
-scholar's bookcase standing before an 일월오봉도 folding screen; its compartments are
-filled at random on each load from books and scholar's objects. It has no caption, and
-the drawing holds no words.
+The drawing is a hairline canvas of Seoul seen from 노들섬 in the middle of the 한강, in
+four weights taken from paper and ink. It faces the sun by day and the moon by night, each
+where it really is over Seoul when the page loads; when neither is up it faces where the
+next will rise. The moon is drawn in its real phase, and whichever body is up lays a
+column of light on the river. Mountains and landmarks (북한산, 관악산, 남산 and
+N서울타워, 롯데월드타워, 63빌딩, 여의도, 국회의사당) stand at their real bearings, their
+heights lifted so the skyline reads at this size; the low city between them is seeded
+once, so Seoul is the same on every visit and only the sky changes.
 
-The kernel and figure in src/hairline/ stay byte-for-byte what the hairline skill builds
-and checks; vite.config.ts wraps them as modules, loaded on the client after the page.
+The drawing is computed at load and stays still; it does not keep time while the page is
+open. Moving the pointer across it scrubs through today in Seoul, and the line under it
+gives the time, the 절기, and the sun's height or the moon's age. That line is empty at
+rest. The drawing itself holds no words. src/lib/seoul-sky.ts holds the astronomy and the
+geography; positions are good to about a degree.
 
 Drawings move only in answer to the reader, under the pointer. Nothing plays on its own. Post views also
 include a Skiper95-inspired vertical reading ruler in the outer gutter. On desktop,
@@ -92,9 +97,8 @@ footnotes, reference previews, and Giscus comments.
 
 - src/app/notebook.css: the browsing surface, updated theme tokens, responsive layout.
 - src/app/globals.css: shared prose, code, math, and reference styling.
-- src/components/hairline-figure.tsx: mounts one hairline figure.
-- src/hairline/: the hairline kernel and the 책가도 figure, unchanged from the skill's output.
-- src/components/art-gallery.tsx: the home page's drawing.
+- src/components/seoul-skyline.tsx: the home page's drawing.
+- src/lib/seoul-sky.ts: the sun, moon and 절기 over Seoul, and the city seen from 노들섬.
 - src/components/post/post-preview.tsx: dated title rows.
 - src/components/site/: plain navigation, footer, and theme control.
 
