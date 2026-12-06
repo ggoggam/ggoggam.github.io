@@ -93,16 +93,14 @@
   justify-self: center;
   width: min(560px, 100%);
 }
-/* The kernel's four stroke weights, taken from the site's paper and ink so both themes follow. */
-.hairline-stage {
+/* Vertical pans still scroll the page on touch; a sideways drag scrubs the day. */
+.seoul-skyline {
+  display: block;
+  width: 100%;
   aspect-ratio: 5 / 4;
-  --hairline-plate: var(--paper);
-  --hairline-hi: var(--ink);
-  --hairline-edge: color-mix(in oklab, var(--ink) 45%, var(--paper));
-  --hairline-mid: var(--rule-strong);
-  --hairline-lo: var(--rule);
+  touch-action: pan-y;
 }
-/* The title of the post the shelf under the pointer opens; empty at rest, its line kept. */
+/* The scrubbed moment, under the pointer; empty at rest, its line kept. */
 .art-hint {
   min-height: 1.6em;
   margin-top: 4px;
