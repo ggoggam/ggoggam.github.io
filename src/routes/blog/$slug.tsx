@@ -26,7 +26,7 @@ export const Route = createFileRoute("/blog/$slug")({
     <div className="py-16">
       <h1 className="title-display text-h2">Not found</h1>
       <p className="mt-3 text-ink-muted">
-        No post lives at this address. Try the <a href="/blog">blog index</a>.
+        No post lives at this address. Try the <a href="/blog/">blog index</a>.
       </p>
     </div>
   ),

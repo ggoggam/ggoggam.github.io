@@ -30,7 +30,7 @@ function TILPage() {
       title="TIL"
       posts={posts}
       selectedTag={tag}
-      onTagChange={(newTag) => navigate({ to: "/til", search: newTag ? { tag: newTag } : {} })}
+      onTagChange={(newTag) => navigate({ to: "/til/", search: newTag ? { tag: newTag } : {} })}
     />
   );
 }

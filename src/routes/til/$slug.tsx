@@ -26,7 +26,7 @@ export const Route = createFileRoute("/til/$slug")({
     <div className="py-16">
       <h1 className="title-display text-h2">Not found</h1>
       <p className="mt-3 text-ink-muted">
-        No note lives at this address. Try the <a href="/til">TIL index</a>.
+        No note lives at this address. Try the <a href="/til/">TIL index</a>.
       </p>
     </div>
   ),

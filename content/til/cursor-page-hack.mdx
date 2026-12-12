@@ -12,7 +12,7 @@ When a table has many records, fetching later pages with an offset can be slow: 
 Cursor-based pagination uses a record as the starting point for the next page. With a suitable index, the database can jump to that point directly.
 
 To tell the caller whether another page exists, fetch one more record than the page size. If that extra record is present, return a cursor for the next page along with the current page's records.
-This example uses `querydsl`:
+This example uses `querydsl` directly, for the reasons in [my note on the predicate executor](/til/querydsl-predicate):
 
 ```kotlin
 import com.querydsl.jpa.impl.JPAQueryFactory
