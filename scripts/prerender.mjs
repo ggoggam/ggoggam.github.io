@@ -168,9 +168,15 @@ function getPosts(type) {
     .filter(Boolean);
 }
 
+// Same rule as postDate() in src/lib/post-date.ts: a post date is a YYYY-MM-DD
+// calendar day, read as text so no timezone can move it.
 function formatDate(date) {
-  if (!date) return new Date().toISOString().split("T")[0];
-  return new Date(date).toISOString().split("T")[0];
+  if (date instanceof Date) return date.toISOString().slice(0, 10);
+  const text = String(date ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    throw new Error(`Post date must be YYYY-MM-DD, got "${text}"`);
+  }
+  return text;
 }
 
 // --- Generate static pages ---

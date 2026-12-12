@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { postDate } from "@/lib/post-date";
 
 export type PostMeta = {
   slug: string;
@@ -17,7 +17,7 @@ function extractMeta(filePath: string, mod: any, type: "blog" | "til"): PostMeta
   return {
     slug,
     title: fm.title as string,
-    date: format(new Date(fm.date), "yyyy-MM-dd"),
+    date: postDate(fm.date),
     excerpt: fm.excerpt as string,
     published: fm.published as boolean,
     tags: (fm.tags as string[]) ?? [],
