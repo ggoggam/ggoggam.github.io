@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import PostArticle from "@/components/post/post-article";
-import { format } from "date-fns";
 import { useSeo } from "@/lib/seo";
+import { postDate } from "@/lib/post-date";
 
 export const Route = createFileRoute("/til/$slug")({
   loader: async ({ params }) => {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/til/$slug")({
     if (fm.math) await import("@/lib/katex-css");
     return {
       title: fm.title as string,
-      date: format(new Date(fm.date), "yyyy-MM-dd"),
+      date: postDate(fm.date),
       excerpt: (fm.excerpt as string) ?? "",
       tags: (fm.tags as string[]) ?? [],
       Component: mod.default as React.ComponentType<any>,
