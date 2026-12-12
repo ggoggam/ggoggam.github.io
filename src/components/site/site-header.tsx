@@ -1,9 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 
 const SECTIONS = [
-  { to: "/blog", label: "blog" },
-  { to: "/til", label: "til" },
-  { to: "/about", label: "about" },
+  { to: "/blog/", label: "blog" },
+  { to: "/til/", label: "til" },
+  { to: "/about/", label: "about" },
 ] as const;
 
 export default function SiteHeader() {
@@ -19,7 +19,7 @@ export default function SiteHeader() {
           <li key={to}>
             <Link
               to={to}
-              aria-current={pathname === to || pathname.startsWith(to + "/") ? "page" : undefined}
+              aria-current={pathname.startsWith(to) ? "page" : undefined}
               className="nav-link"
             >
               {label}

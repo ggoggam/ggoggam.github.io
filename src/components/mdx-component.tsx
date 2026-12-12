@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import { useState } from "react";
 import { describeLink, previewLabel } from "@/lib/link-preview";
+import { withTrailingSlash } from "@/lib/seo";
 
 function CopyLinkButton({ id }: { id: string }) {
   const [copied, setCopied] = useState(false);
@@ -97,7 +98,7 @@ export const mdxComponents: MDXComponents = {
   a: ({ href, children, ...props }) => {
     const isInternal = href?.startsWith("/") || href?.startsWith("#");
     const link = isInternal ? (
-      <a href={href} {...props}>
+      <a href={href?.startsWith("/") ? withTrailingSlash(href) : href} {...props}>
         {children}
       </a>
     ) : (

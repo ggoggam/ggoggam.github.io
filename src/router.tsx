@@ -5,7 +5,9 @@ import { routeTree } from "./routeTree.gen";
 // `history` is omitted on the client (defaults to browser history) and provided
 // as a memory history during static prerendering.
 export function createRouter(history?: RouterHistory) {
-  return createTanStackRouter({ routeTree, history });
+  // GitHub Pages serves /blog/x/index.html and 301s /blog/x to /blog/x/, so
+  // every link the router writes ends in a slash and skips that hop.
+  return createTanStackRouter({ routeTree, history, trailingSlash: "always" });
 }
 
 declare module "@tanstack/react-router" {

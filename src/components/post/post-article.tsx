@@ -36,7 +36,7 @@ export default function PostArticle({
   return (
     <article ref={articleRef} className="reading-article">
       <ReadingProgress key={`${type}/${slug}`} contentRef={contentRef} title={title} />
-      <Link to={`/${type}`} className="article-back">
+      <Link to={`/${type}/`} className="article-back">
         <span>
           <ArrowIcon />
         </span>{" "}
@@ -60,7 +60,7 @@ export default function PostArticle({
             {tags.map((tag) => (
               <li key={tag}>
                 <Link
-                  to={`/${type}`}
+                  to={`/${type}/`}
                   search={{ tag }}
                   className="label block px-1 py-1.5 text-2xs tracking-[0.06em] no-underline transition-colors hover:text-ink hover:underline"
                 >

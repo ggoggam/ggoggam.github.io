@@ -1,6 +1,6 @@
 ---
 title: Making a simple dashboard with HTMX
-excerpt: HTMX + FastAPI
+excerpt: A server-monitoring dashboard for my lab, built with HTMX and FastAPI and kept simple to maintain
 date: 2024-06-20
 published: true
 tags:
@@ -12,6 +12,8 @@ tags:
 As I was wrapping up my academic work, I built a dashboard to monitor the servers in my lab.
 A former lab member had made a similar tool, but it was outdated and no longer maintained.
 I wanted something simple to maintain, with basic security and a UI that looked nice.
+
+## What it looks like
 
 This is the finished dashboard, with some details redacted:
 
@@ -200,7 +202,7 @@ The `hx-trigger="revealed"` attribute requests the next page only when the last 
 {% endif %}
 ```
 
-I also cached the results of the async service methods, with an expiration time for each result. My [post](/blog/cache-async-py) on caching async functions covers the implementation.
+I also cached the results of the async service methods, with an expiration time for each result. My [note on caching async functions](/til/cache-async-py) covers the implementation.
 A small session service restricts the dashboard to authorized users.
 
 ## Packaging and deploying

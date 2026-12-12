@@ -30,7 +30,7 @@ function BlogPage() {
       title="Blog"
       posts={posts}
       selectedTag={tag}
-      onTagChange={(newTag) => navigate({ to: "/blog", search: newTag ? { tag: newTag } : {} })}
+      onTagChange={(newTag) => navigate({ to: "/blog/", search: newTag ? { tag: newTag } : {} })}
     />
   );
 }

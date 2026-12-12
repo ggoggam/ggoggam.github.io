@@ -37,7 +37,7 @@ Vitre gives callers the same actions and ordering rules on every platform, imple
 Puppeteer and Playwright already automate headless Chrome well. They have mature libraries and support features Vitre does not: full browser debugging access, network interception on every platform, request bodies, and many tabs in a session.
 For scraping one site from one place, I would use them.
 
-The uses in [the original post](/blog/webview-i), such as collecting information from a user's banks or searching their signed-in shopping accounts, need a personalized browser session for each user.
+The uses in the original post, such as collecting information from a user's banks or searching their signed-in shopping accounts, need a personalized browser session for each user.
 Hosting all those sessions has several costs.
 
 A headless Chrome context can use hundreds of megabytes and a CPU core under load. Each active user needs an isolated signed-in session, so server costs grow with the user count.
@@ -75,7 +75,7 @@ The builder runs once before the workflow starts. Kotlin control flow inside it 
 An `if` therefore cannot use the result of an earlier step.
 
 This limits branching, but makes a workflow ordinary data: it can be built, logged, sent elsewhere, and compared for equality.
-It also lets an agent send steps as JSON. The `WorkflowStep` constructors used by the DSL are public, and the MCP server in [part three](/blog/vitre-iii) calls the same constructors.
+It also lets an agent send steps as JSON. The `WorkflowStep` constructors used by the DSL are public, and the MCP server in part three calls the same constructors.
 
 ## Reading a table
 
@@ -111,7 +111,7 @@ Neither searches through shadow DOM, the separate document trees used by some pa
 A `handle` names an element already found by a `Snapshot`.
 CSS and XPath describe a search. A handle refers to a particular element in the document that issued it and expires when navigation replaces that document.
 Using one from a previous page raises an error instead of finding a similar element on the new page.
-[Part three](/blog/vitre-iii) explains how agents use snapshots and handles.
+Part three explains how agents use snapshots and handles.
 
 ## Getting the same return values on every platform
 
@@ -124,7 +124,7 @@ val rows: List<Product> = controller.evaluate("Array.from(document.querySelector
 
 WebKit returns a Foundation object whose `description` prints JavaScript `true` as `"1"`. Android returns JSON `"true"`.
 iOS now wraps scripts in `JSON.stringify`; desktop does the same before returning through the Chromium Embedded Framework (CEF) message router. This makes `"true"` decode as `true` everywhere.
-The mismatch survived testing for months because both platforms returned a value without an error. The [next post](/blog/vitre-ii) covers more bugs like it.
+The mismatch survived testing for months because both platforms returned a value without an error. The next post covers more bugs like it.
 
 ## Exchanging messages with a page you own
 
@@ -144,7 +144,7 @@ awaitMessage(type = "payment-token", into = "token", timeoutMs = 5_000)
 
 The workflow builder has already finished by the time a reply arrives. The reply goes into a workflow variable and can be decoded with `event.decodePayload<Token>("token")`.
 Host code can use `controller.bridge.request<Ack, Token>(...)` to send a request and match its reply in one call.
-The page may reply before the wait starts; [part two](/blog/vitre-ii) explains how the bridge handles that.
+The page may reply before the wait starts; part two explains how the bridge handles that.
 
 ## Watching a workflow run
 

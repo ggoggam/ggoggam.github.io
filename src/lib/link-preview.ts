@@ -22,7 +22,7 @@ export function describeLink(href: string | undefined): LinkPreview | null {
   if (!href || href.startsWith("#")) return null;
 
   if (href.startsWith("/")) {
-    const post = posts().get(href.replace(/\/$/, ""));
+    const post = posts().get(href.replace(/[?#].*$/, "").replace(/\/$/, ""));
     // An internal link that is not a post — /about, an index — describes itself
     // well enough in its own text. Only a post has anything to preview.
     return post ? { kind: "post", label: post.type, post } : null;

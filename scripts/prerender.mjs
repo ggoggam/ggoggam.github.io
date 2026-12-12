@@ -6,6 +6,11 @@ import yaml from "yaml";
 
 const SITE_URL = "https://blog.ggoggam.dev";
 const SITE_NAME = "꼬깜";
+const HOME_TITLE = `${SITE_NAME} — notes on software engineering and machine learning`;
+const AUTHOR = { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/about/` };
+// 1200×630 card shown when a page is shared. Posts can set `image:` in their
+// frontmatter (a site path like /asset/foo.png) to use their own.
+const DEFAULT_IMAGE = "/og-default.png";
 const DIST = "dist";
 const SSR_ENTRY = path.resolve(".ssr-build/entry-server.js");
 
@@ -20,6 +25,18 @@ function escapeAttr(str) {
     .replace(/>/g, "&gt;");
 }
 
+// GitHub Pages serves every page at <path>/index.html and 301s the slashless
+// form, so canonicals, og:url and the sitemap all use the slashed address.
+// Kept in step with withTrailingSlash() in src/lib/seo.ts.
+function withSlash(routePath) {
+  return routePath.endsWith("/") ? routePath : `${routePath}/`;
+}
+
+// Inside <script>, "</" would end the block early; escape it.
+function jsonLd(data) {
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+}
+
 const template = fs.readFileSync(path.join(DIST, "index.html"), "utf-8");
 
 // KaTeX ships as its own async CSS chunk (src/lib/katex-css.ts) so only posts
@@ -30,9 +47,52 @@ const katexCss = fs
   .filter((f) => /^katex-css-.*\.css$/.test(f))
   .map((f) => `/assets/${f}`)[0];
 
-async function createPage(routePath, { title, description, type = "website", math = false }) {
-  const fullTitle = routePath === "/" ? SITE_NAME : `${title} | ${SITE_NAME}`;
-  const url = `${SITE_URL}${routePath}`;
+async function createPage(
+  routePath,
+  { title, description, type = "website", math = false, date, updated, tags = [], image, schema }
+) {
+  const fullTitle = routePath === "/" ? HOME_TITLE : `${title} | ${SITE_NAME}`;
+  const url = `${SITE_URL}${withSlash(routePath)}`;
+  const imageUrl = `${SITE_URL}${image ?? DEFAULT_IMAGE}`;
+  const isArticle = type === "article";
+
+  const structured =
+    schema ??
+    (isArticle
+      ? {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: title,
+          description,
+          url,
+          mainEntityOfPage: url,
+          image: imageUrl,
+          datePublished: date,
+          dateModified: updated ?? date,
+          inLanguage: "en",
+          keywords: tags.length ? tags.join(", ") : undefined,
+          author: AUTHOR,
+          publisher: AUTHOR,
+          isPartOf: { "@type": "Blog", name: SITE_NAME, url: `${SITE_URL}/` },
+        }
+      : null);
+
+  const breadcrumb = isArticle
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: routePath.startsWith("/til/") ? "TIL" : "Blog",
+            item: `${SITE_URL}${routePath.startsWith("/til/") ? "/til/" : "/blog/"}`,
+          },
+          { "@type": "ListItem", position: 3, name: title, item: url },
+        ],
+      }
+    : null;
 
   const metaTags = [
     `<meta name="description" content="${escapeAttr(description)}" />`,
@@ -41,12 +101,34 @@ async function createPage(routePath, { title, description, type = "website", mat
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:type" content="${type}" />`,
     `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`,
+    `<meta property="og:image" content="${imageUrl}" />`,
+    ...(image
+      ? []
+      : [
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+        ]),
+    `<meta property="og:image:alt" content="${escapeAttr(fullTitle)}" />`,
+    ...(isArticle && date ? [`<meta property="article:published_time" content="${date}" />`] : []),
+    ...(isArticle && updated
+      ? [`<meta property="article:modified_time" content="${updated}" />`]
+      : []),
+    ...(isArticle
+      ? tags.map((t) => `<meta property="article:tag" content="${escapeAttr(t)}" />`)
+      : []),
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeAttr(fullTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeAttr(description)}" />`,
+    `<meta name="twitter:image" content="${imageUrl}" />`,
     `<link rel="canonical" href="${url}" />`,
+    ...(structured ? [jsonLd(structured)] : []),
+    ...(breadcrumb ? [jsonLd(breadcrumb)] : []),
     ...(math && katexCss ? [`<link rel="stylesheet" href="${katexCss}" />`] : []),
   ].join("\n    ");
 
   // Server-render the route's body so crawlers and no-JS clients get real content.
-  const appHtml = await render(routePath);
+  // Rendered at the slashed path, the address the page is served from.
+  const appHtml = await render(withSlash(routePath));
 
   const html = template
     .replace(/<title>.*?<\/title>/, `<title>${escapeAttr(fullTitle)}</title>`)
@@ -77,6 +159,9 @@ function getPosts(type) {
         title: data.title ?? "",
         excerpt: data.excerpt ?? "",
         date: data.date,
+        updated: data.updated,
+        tags: data.tags ?? [],
+        image: data.image,
         math: data.math === true,
       };
     })
@@ -98,11 +183,29 @@ const tilPosts = getPosts("til");
 await createPage("/", {
   title: SITE_NAME,
   description: "A blog about software engineering, machine learning, and more.",
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: "A blog about software engineering, machine learning, and more.",
+    inLanguage: "en",
+    author: AUTHOR,
+  },
 });
 
 await createPage("/about", {
   title: "About",
   description: "About 꼬깜 — software engineer and cat enthusiast.",
+  schema: {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: `${SITE_URL}/about/`,
+    mainEntity: {
+      ...AUTHOR,
+      sameAs: ["https://github.com/ggoggam"],
+    },
+  },
 });
 
 await createPage("/blog", {
@@ -121,6 +224,10 @@ for (const post of blogPosts) {
     description: post.excerpt,
     type: "article",
     math: post.math,
+    date: formatDate(post.date),
+    updated: post.updated ? formatDate(post.updated) : undefined,
+    tags: post.tags,
+    image: post.image,
   });
 }
 
@@ -130,6 +237,10 @@ for (const post of tilPosts) {
     description: post.excerpt,
     type: "article",
     math: post.math,
+    date: formatDate(post.date),
+    updated: post.updated ? formatDate(post.updated) : undefined,
+    tags: post.tags,
+    image: post.image,
   });
 }
 
@@ -137,35 +248,38 @@ for (const post of tilPosts) {
 
 console.log("Generating sitemap.xml...");
 
+// An index changes when a post on it does, not on every build.
+function latest(posts) {
+  const dates = posts.map((p) => formatDate(p.updated ?? p.date)).sort();
+  return dates.at(-1);
+}
+
 const urls = [
-  { loc: "/", priority: "1.0", changefreq: "weekly" },
+  { loc: "/", lastmod: latest([...blogPosts, ...tilPosts]), priority: "1.0", changefreq: "weekly" },
   { loc: "/about", priority: "0.5", changefreq: "monthly" },
-  { loc: "/blog", priority: "0.8", changefreq: "weekly" },
-  { loc: "/til", priority: "0.8", changefreq: "weekly" },
+  { loc: "/blog", lastmod: latest(blogPosts), priority: "0.8", changefreq: "weekly" },
+  { loc: "/til", lastmod: latest(tilPosts), priority: "0.8", changefreq: "weekly" },
   ...blogPosts.map((p) => ({
     loc: `/blog/${p.slug}`,
-    lastmod: formatDate(p.date),
+    lastmod: formatDate(p.updated ?? p.date),
     priority: "0.6",
     changefreq: "monthly",
   })),
   ...tilPosts.map((p) => ({
     loc: `/til/${p.slug}`,
-    lastmod: formatDate(p.date),
+    lastmod: formatDate(p.updated ?? p.date),
     priority: "0.6",
     changefreq: "monthly",
   })),
 ];
-
-const today = new Date().toISOString().split("T")[0];
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
   .map(
     (u) => `  <url>
-    <loc>${SITE_URL}${u.loc}</loc>
-    <lastmod>${u.lastmod ?? today}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
+    <loc>${SITE_URL}${withSlash(u.loc)}</loc>
+${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`
   )

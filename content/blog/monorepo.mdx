@@ -151,7 +151,7 @@ Agents can also search large amounts of code without getting tired. Giving them 
 ## The extra work
 
 Subtree merge commits make the Git history noisy. Looking at one project's history needs `git log` with `-- <path>` filtering.
-The CI configuration is more involved, and choosing jobs from changed files took a few attempts to get right.
+The CI configuration is more involved, and choosing jobs from changed files took a few attempts to get right. I later moved those jobs to [self-hosted runners on Railway](/blog/railway-runner).
 Collaborators still work in the upstream repositories, so I need to keep those synchronized.
 
 For my personal projects, the reduced maintenance and shared CI have been worth that work. Having related code available to agents has helped too.
