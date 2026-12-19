@@ -1,0 +1,17 @@
+// GitHub sign-in for the editor at blog.ggoggam.dev/admin/. GitHub only hands out a token to
+// something that can keep a secret, which a static site can't, so this Worker does that step.
+// src/index.js is sveltia/sveltia-cms-auth at 9b51c2d, unchanged (MIT, see LICENSE.txt).
+{
+  "name": "cms-auth",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-11",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "cms-auth.ggoggam.dev", "custom_domain": true }],
+  "vars": {
+    // Only pages on this host can be given a token.
+    "ALLOWED_DOMAINS": "blog.ggoggam.dev",
+    // Public. Its secret, GITHUB_CLIENT_SECRET, is set with `wrangler secret put`.
+    "GITHUB_CLIENT_ID": "Iv23licoUwZXlgEs8KjK",
+  },
+}
