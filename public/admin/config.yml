@@ -11,6 +11,10 @@ backend:
 site_url: https://blog.ggoggam.dev
 display_url: https://blog.ggoggam.dev
 
+app_title: 꼬깜
+logo:
+  src: /android-chrome-192x192.png
+
 media_folder: public/asset
 public_folder: /asset
 

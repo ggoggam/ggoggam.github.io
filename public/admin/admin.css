@@ -1,0 +1,53 @@
+/* The blog's look on Sveltia's own interface. Sveltia keeps its styles in a
+   cascade layer, so these win without a fight, and light-dark() follows the theme
+   chosen in its settings. The values are the tokens in src/app/notebook.css. */
+
+:root {
+  --paper: light-dark(#f5f5f2, #141615);
+  --paper-sunk: light-dark(#eeefeb, #1d201e);
+  --ink: light-dark(#292b29, #dedfd9);
+  --ink-muted: light-dark(#666963, #a0a59c);
+  --rule: light-dark(#dcded7, #30352f);
+  --rule-strong: light-dark(#bec2b9, #535a50);
+
+  --sui-color-neutral: light-dark(#7c8078, #7c8078);
+  --sui-color-accent: var(--ink);
+  --sui-color-accent-hover: light-dark(#3d403d, #c8cac2);
+  --sui-color-accent-active: light-dark(#4d504c, #b4b7ae);
+  --sui-color-accent-text: var(--ink);
+  --sui-color-accent-border: var(--rule-strong);
+  --sui-color-on-accent: var(--paper);
+  --sui-focus-ring-color: var(--ink);
+
+  --sui-color-text-strong: var(--ink);
+  --sui-color-text: var(--ink);
+  --sui-color-text-secondary: var(--ink-muted);
+  --sui-color-text-tertiary: var(--ink-muted);
+
+  --sui-color-background: var(--paper);
+  --sui-color-background-content: var(--paper);
+  --sui-color-background-secondary: var(--paper);
+  --sui-color-background-tertiary: var(--paper-sunk);
+  --sui-color-background-active: light-dark(#dfe1da, #30352f);
+  --sui-color-background-code: var(--paper-sunk);
+
+  --sui-color-border-strong: var(--rule-strong);
+  --sui-color-border: var(--rule-strong);
+  --sui-color-border-secondary: var(--rule);
+
+  --sui-font-family-body: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --sui-font-family-heading: var(--sui-font-family-body);
+  --sui-font-family-monospace:
+    "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+  --sui-font-weight-bold: 500;
+
+  --sui-border-radius-md: 2px;
+  --sui-control-sm-border-radius: 2px;
+  --sui-control-md-border-radius: 2px;
+  --sui-control-lg-border-radius: 2px;
+}
+
+/* Sveltia aligns everything to the top, which pulls formulas apart. */
+.katex :where(*) {
+  vertical-align: baseline;
+}
