@@ -32,6 +32,77 @@
   --focus: #dedfd9;
 }
 
+/* Asked for more contrast: secondary text and the hairlines step toward ink. */
+@media (prefers-contrast: more) {
+  :root:not([data-theme]),
+  :root[data-theme] {
+    --ink-muted: light-dark(#3f423e, #cdd0c8);
+    --rule: light-dark(#8d9188, #7a8176);
+    --rule-strong: light-dark(#666963, #a0a59c);
+  }
+}
+
+/* A press answers at once and lets go softly: the 150ms colour transition on
+   links only runs on release. The browser's own tap flash is not needed then. */
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+.wordmark,
+.nav-link,
+.footer-link,
+.filter-summary,
+.tag-filter,
+.article-back,
+.theme-toggle,
+.post-title {
+  transition:
+    color 150ms ease-out,
+    opacity 150ms ease-out;
+}
+.wordmark:active,
+.nav-link:active,
+.footer-link:active,
+.filter-summary:active,
+.tag-filter:active,
+.article-back:active,
+.theme-toggle:active,
+.post-row-link:active .post-title {
+  opacity: 0.5;
+  transition-duration: 0s;
+}
+
+/* Small words, finger-sized targets: an overlay, so no line moves to fit it. */
+.nav-link,
+.footer-link,
+.tag-filter,
+.article-back,
+.theme-toggle {
+  position: relative;
+}
+.nav-link::after,
+.footer-link::after,
+.tag-filter::after,
+.article-back::after,
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 50% -11px auto;
+  height: 44px;
+  transform: translateY(-50%);
+}
+/* The footer's gap is narrower on a phone; neighbours must not overlap. */
+.footer-link::after,
+.theme-toggle::after {
+  inset-inline: -8px;
+}
+/* Wrapped tags sit close together, so theirs stop where the next row begins. */
+.tag-filter::after {
+  inset-inline: -3px;
+  height: 36px;
+}
+
 .site-nav,
 .site-main,
 .footer-inner {
@@ -49,7 +120,7 @@
   gap: 32px;
 }
 .wordmark {
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 550;
   letter-spacing: -0.055em;
   text-decoration: none;
@@ -62,7 +133,7 @@
 .nav-link {
   display: block;
   padding-block: 10px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
   text-decoration: none;
 }
@@ -99,22 +170,41 @@
   width: 100%;
   aspect-ratio: 5 / 4;
   touch-action: pan-y;
+  cursor: ew-resize;
 }
-/* The scrubbed moment, under the pointer; empty at rest, its line kept. */
+/* The scrubbed moment; unseen at rest, its line kept. */
 .art-hint {
   min-height: 1.6em;
   margin-top: 4px;
   text-align: center;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1.6;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.art-hint[data-shown="true"] {
+  opacity: 1;
+}
+/* The drawing stays unframed under the keyboard too: its line appears, underlined
+   the way a focused link is, in place of a ring. */
+.seoul-skyline:focus-visible {
+  outline: none;
+}
+.seoul-skyline:focus-visible + .art-hint {
+  opacity: 1;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
 .section-heading {
   border-bottom: 1px solid var(--rule-strong);
   padding-bottom: 19px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 .post-row {
@@ -129,18 +219,18 @@
 }
 .post-date {
   flex-shrink: 0;
-  width: 104px;
+  width: 6.5rem;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 .post-title {
   flex: 1;
   min-width: 0;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -154,7 +244,7 @@
 .post-kind {
   flex-shrink: 0;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 0.75rem;
 }
 
 .archive-heading {
@@ -162,9 +252,9 @@
 }
 .archive-heading h1 {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 400;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   line-height: 1.4;
 }
 .archive-filters {
@@ -178,7 +268,7 @@
   min-height: 32px;
   list-style: none;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
 }
 .filter-summary::-webkit-details-marker {
@@ -190,10 +280,16 @@
 .tag-filter {
   padding: 7px 10px;
   min-height: 32px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
 }
-.tag-filter:hover,
+/* Hover only darkens; the underline is kept for the tag that is selected. A
+   finger leaves its hover behind, so touch gets no hover state here at all. */
+@media (hover: hover) {
+  .tag-filter:hover {
+    color: var(--ink);
+  }
+}
 .tag-filter[aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline;
@@ -206,7 +302,7 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 36px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
   text-decoration: none;
 }
@@ -218,16 +314,17 @@
 }
 .reading-article > header .title-display {
   font-weight: 500;
-  font-size: clamp(28px, 3.4vw, 42px);
-  letter-spacing: -0.035em;
-  line-height: 1.35;
+  font-size: clamp(1.75rem, 3.4vw, 2.625rem);
+  letter-spacing: -0.028em;
+  line-height: 1.25;
 }
 .reading-article > header {
   padding-bottom: 32px;
 }
 #about > h1 {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 400;
+  letter-spacing: -0.025em;
   line-height: 1.4;
 }
 
@@ -297,7 +394,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
 }
 .reading-progress-title {
@@ -342,7 +439,7 @@
 }
 .footer-signature {
   color: var(--ink-muted);
-  font-size: 11px;
+  font-size: 0.75rem;
 }
 .footer-links {
   display: flex;
@@ -352,7 +449,7 @@
 .footer-link {
   display: block;
   padding-block: 10px;
-  font-size: 11px;
+  font-size: 0.75rem;
   color: var(--ink-muted);
   text-decoration: none;
 }
@@ -365,6 +462,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
+  margin-right: -9px; /* the icon, not its box, ends on the column's edge */
   color: var(--ink-muted);
 }
 .theme-toggle:hover {
@@ -388,7 +486,7 @@
     gap: 24px;
   }
   .wordmark {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .site-main {
     padding-block: 65px 72px;
@@ -406,13 +504,12 @@
   }
   .post-date {
     width: 100%;
-    font-size: 10px;
   }
   .post-title {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .post-kind {
-    width: 24px;
+    min-width: 1.75rem;
     text-align: right;
   }
   .archive-heading {

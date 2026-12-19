@@ -11,7 +11,12 @@ export default function SiteHeader() {
 
   return (
     <nav aria-label="Primary" className="site-nav">
-      <Link to="/" className="wordmark" aria-current={pathname === "/" ? "page" : undefined}>
+      <Link
+        to="/"
+        lang="ko"
+        className="wordmark"
+        aria-current={pathname === "/" ? "page" : undefined}
+      >
         꼬깜
       </Link>
       <ul className="nav-links">

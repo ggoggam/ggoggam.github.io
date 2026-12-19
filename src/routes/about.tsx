@@ -89,7 +89,7 @@ function AboutPage() {
           A row here is the post-row construction with the location standing in
           for the date. */}
       <section aria-labelledby="projects" className="mt-14">
-        <h2 id="projects" className="label mb-1 border-b border-rule pb-4">
+        <h2 id="projects" className="section-heading">
           side projects
         </h2>
         <ul>
@@ -101,7 +101,7 @@ function AboutPage() {
                     href={project.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="title-display block text-h3 no-underline decoration-rule-strong hover:underline"
+                    className="post-title block no-underline hover:underline hover:decoration-rule-strong"
                   >
                     {project.name}
                   </a>
@@ -109,9 +109,7 @@ function AboutPage() {
                     {project.description}
                   </p>
                 </div>
-                <span className="label shrink-0 pt-[0.4em] text-2xs tracking-[0.06em]">
-                  {project.where}
-                </span>
+                <span className="label shrink-0 sm:pt-[0.4em]">{project.where}</span>
               </div>
             </li>
           ))}
@@ -119,7 +117,7 @@ function AboutPage() {
       </section>
 
       <section aria-labelledby="cat" className="mt-14">
-        <h2 id="cat" className="label mb-5 border-b border-rule pb-4">
+        <h2 id="cat" className="section-heading mb-5">
           꼬깜, the cat
         </h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

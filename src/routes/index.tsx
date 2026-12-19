@@ -12,7 +12,9 @@ function HomePage() {
 
   return (
     <div>
-      <h1 className="sr-only">꼬깜</h1>
+      <h1 lang="ko" className="sr-only">
+        꼬깜
+      </h1>
       <SeoulSkyline />
       <section aria-labelledby="recent">
         <h2 id="recent" className="section-heading">
