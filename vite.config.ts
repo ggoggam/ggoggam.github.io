@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import mdx from "@mdx-js/rollup";
 import remarkMath from "remark-math";
 import remarkGfm from "remark-gfm";
@@ -11,6 +11,8 @@ import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
 import path from "path";
 import { readdirSync } from "fs";
+import { postsPlugin, readPosts } from "./vite/posts.ts";
+import { SITE_URL } from "./src/lib/site.ts";
 
 function ggoggamImagesPlugin() {
   const virtualId = "virtual:ggoggam-images";
@@ -43,11 +45,43 @@ function ggoggamImagesPlugin() {
   };
 }
 
+/**
+ * Every page to write out, at the slashed address GitHub Pages serves it from.
+ * These are also the sitemap's entries, so an index's lastmod moves when a post
+ * on it does, not on every build.
+ */
+function pages() {
+  const posts = readPosts();
+  const latest = (type?: string) =>
+    posts
+      .filter((p) => !type || p.type === type)
+      .map((p) => p.updated ?? p.date)
+      .sort()
+      .at(-1);
+  const page = (path: string, lastmod: string | undefined) => ({ path, sitemap: { lastmod } });
+  return [
+    page("/", latest()),
+    // Nothing dates this page, so bump it by hand when the page changes.
+    page("/about/", "2026-09-23"),
+    page("/blog/", latest("blog")),
+    page("/til/", latest("til")),
+    ...posts.map((p) => page(`${p.url}/`, p.updated ?? p.date)),
+  ];
+}
+
 export default defineConfig({
   plugins: [
-    TanStackRouterVite({
-      routesDirectory: "./src/routes",
-      generatedRouteTree: "./src/routeTree.gen.ts",
+    tanstackStart({
+      // GitHub Pages has no server, so every page is rendered at build time.
+      prerender: {
+        enabled: true,
+        // pages() is the whole site; following links would add every ?tag= one.
+        crawlLinks: false,
+        autoStaticPathsDiscovery: false,
+        failOnError: true,
+      },
+      pages: pages(),
+      sitemap: { enabled: true, host: SITE_URL },
     }),
     {
       enforce: "pre",
@@ -85,10 +119,11 @@ export default defineConfig({
     },
     react({ include: /\.(tsx|ts|jsx|js|mdx|md)$/ }),
     ggoggamImagesPlugin(),
+    postsPlugin(),
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 });

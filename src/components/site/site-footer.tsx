@@ -8,7 +8,10 @@ export type SiteFooterProps = {
 export default function SiteFooter({ github, source }: SiteFooterProps) {
   return (
     <div className="footer-inner">
-      <p className="footer-signature">© {new Date().getFullYear()} 꼬깜</p>
+      {/* The page may have been built last year. */}
+      <p className="footer-signature" suppressHydrationWarning>
+        © {new Date().getFullYear()} 꼬깜
+      </p>
       <ul className="footer-links">
         <li>
           <a href={github} target="_blank" rel="noopener noreferrer" className="footer-link">

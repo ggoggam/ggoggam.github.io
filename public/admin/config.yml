@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.11.0/schema/sveltia-cms.json
+
+# Sveltia CMS at /admin/. Saving commits to main, which deploys the site, and
+# GitHub decides who can: only an account with write access to this repo.
+backend:
+  name: github
+  repo: ggoggam/ggoggam.github.io
+  branch: main
+  auth_methods: [token]
+
+site_url: https://blog.ggoggam.dev
+display_url: https://blog.ggoggam.dev
+
+app_title: 꼬깜
+logo:
+  src: /android-chrome-192x192.png
+
+media_folder: public/asset
+public_folder: /asset
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: blog
+    label: Blog
+    label_singular: Post
+    folder: content/blog
+    extension: mdx
+    format: yaml-frontmatter
+    create: true
+    # The filename is the post's address, so it is typed once and then fixed.
+    slug: { editable: [create] }
+    preview_path: "blog/{{slug}}/"
+    sortable_fields: [date, title]
+    fields: &fields
+      - { name: title, label: Title, widget: string }
+      - name: excerpt
+        label: Excerpt
+        hint: Also the description search engines and share cards show.
+        widget: text
+      - { name: date, label: Date, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - name: updated
+        label: Updated
+        hint: Set this after a real revision. It tells search engines to come back.
+        widget: datetime
+        format: YYYY-MM-DD
+        time_format: false
+        default: ""
+        required: false
+      - { name: published, label: Published, widget: boolean, default: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: image, label: Share image, widget: image, required: false }
+      - { name: math, label: Uses math (KaTeX), widget: boolean, required: false }
+      # Raw first: posts hold footnotes, KaTeX and the odd React component.
+      - { name: body, label: Body, widget: richtext, modes: [raw, rich_text] }
+
+  - name: til
+    label: TIL
+    label_singular: Note
+    folder: content/til
+    extension: mdx
+    format: yaml-frontmatter
+    create: true
+    slug: { editable: [create] }
+    preview_path: "til/{{slug}}/"
+    sortable_fields: [date, title]
+    fields: *fields

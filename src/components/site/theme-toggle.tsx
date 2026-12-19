@@ -15,7 +15,7 @@ const LABEL: Record<ThemePref, string> = {
 };
 
 export default function ThemeToggle() {
-  // The boot script in index.html has already themed the document before paint;
+  // The boot script in __root.tsx has already themed the document before paint;
   // this only has to name the choice. The prerendered markup says "auto" and the
   // store is read after hydration, which is what useSyncExternalStore is for.
   const pref = useThemePref();

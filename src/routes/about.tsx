@@ -1,9 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getImages } from "@/lib/images";
 import { AboutFragment } from "@/components/about-fragment";
-import { useSeo } from "@/lib/seo";
+import { AUTHOR, seo } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
+  head: () =>
+    seo({
+      title: "About",
+      description: "About 꼬깜 — software engineer and cat enthusiast.",
+      path: "/about",
+      schema: [
+        {
+          "@type": "ProfilePage",
+          url: `${SITE_URL}/about/`,
+          mainEntity: { ...AUTHOR, sameAs: ["https://github.com/ggoggam"] },
+        },
+      ],
+    }),
   component: AboutPage,
 });
 
@@ -75,11 +89,6 @@ const PROJECTS: Project[] = [
 
 function AboutPage() {
   const photos = getImages();
-  useSeo({
-    title: "About",
-    description: "About 꼬깜 — software engineer and cat enthusiast.",
-    path: "/about",
-  });
 
   return (
     <div>

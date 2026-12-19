@@ -2,13 +2,33 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getRecentPosts } from "@/lib/posts";
 import { SeoulSkyline } from "@/components/seoul-skyline";
 import PostPreview from "@/components/post/post-preview";
-import { useSeo } from "@/lib/seo";
+import { AUTHOR, seo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export const Route = createFileRoute("/")({ loader: () => getRecentPosts(), component: HomePage });
+const DESCRIPTION = "A blog about software engineering, machine learning, and more.";
+
+export const Route = createFileRoute("/")({
+  loader: () => getRecentPosts(),
+  head: () =>
+    seo({
+      description: DESCRIPTION,
+      path: "/",
+      schema: [
+        {
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+          description: DESCRIPTION,
+          inLanguage: "en",
+          author: AUTHOR,
+        },
+      ],
+    }),
+  component: HomePage,
+});
 
 function HomePage() {
   const posts = Route.useLoaderData();
-  useSeo({ description: "A blog about software engineering, machine learning, and more." });
 
   return (
     <div>

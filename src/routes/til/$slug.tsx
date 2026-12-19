@@ -1,27 +1,10 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import PostArticle from "@/components/post/post-article";
-import { useSeo } from "@/lib/seo";
-import { postDate } from "@/lib/post-date";
+import { createFileRoute } from "@tanstack/react-router";
+import { PostPage, loadPost, postHead } from "@/components/post/post-page";
 
 export const Route = createFileRoute("/til/$slug")({
-  loader: async ({ params }) => {
-    const modules = import.meta.glob("/content/til/*.mdx");
-    const key = `/content/til/${params.slug}.mdx`;
-    if (!modules[key]) throw notFound();
-    const mod = (await modules[key]()) as any;
-    const fm = mod.frontmatter;
-    if (!fm?.published) throw notFound();
-    // Pulled in as its own CSS chunk, and awaited so the math never paints raw.
-    if (fm.math) await import("@/lib/katex-css");
-    return {
-      title: fm.title as string,
-      date: postDate(fm.date),
-      excerpt: (fm.excerpt as string) ?? "",
-      tags: (fm.tags as string[]) ?? [],
-      Component: mod.default as React.ComponentType<any>,
-    };
-  },
-  component: TILPostPage,
+  loader: ({ params }) => loadPost("til", params.slug),
+  head: ({ loaderData }) => postHead(loaderData),
+  component: Page,
   notFoundComponent: () => (
     <div className="py-16">
       <h1 className="title-display text-h2">Not found</h1>
@@ -32,23 +15,6 @@ export const Route = createFileRoute("/til/$slug")({
   ),
 });
 
-function TILPostPage() {
-  const { Component, title, date, tags, excerpt } = Route.useLoaderData();
-  const { slug } = Route.useParams();
-  useSeo({
-    title,
-    description: excerpt,
-    path: `/til/${slug}`,
-    type: "article",
-  });
-  return (
-    <PostArticle
-      slug={slug}
-      title={title}
-      date={date}
-      tags={tags}
-      type="til"
-      Component={Component}
-    />
-  );
+function Page() {
+  return <PostPage post={Route.useLoaderData()} />;
 }
