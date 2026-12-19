@@ -56,13 +56,13 @@ export default function PostArticle({
           </time>
         </div>
         {tags.length > 0 && (
-          <ul className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+          <ul className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
             {tags.map((tag) => (
               <li key={tag}>
                 <Link
                   to={`/${type}/`}
                   search={{ tag }}
-                  className="label block px-1 py-1.5 text-2xs tracking-[0.06em] no-underline transition-colors hover:text-ink hover:underline"
+                  className="label block py-1.5 no-underline transition-colors hover:text-ink hover:underline"
                 >
                   {tag}
                 </Link>
@@ -82,7 +82,7 @@ export default function PostArticle({
       <ReferencePeek key={slug} containerRef={articleRef} />
 
       <section aria-label="Comments" className="mt-16 border-t border-rule pt-8">
-        <h2 className="label mb-6">comments</h2>
+        <h2 className="mb-6 text-sm font-normal text-ink-muted">comments</h2>
         <Giscus
           id="comments"
           repo="ggoggam/ggoggam.github.io"

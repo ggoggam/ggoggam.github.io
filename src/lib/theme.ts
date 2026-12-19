@@ -43,8 +43,15 @@ export function writeThemePref(pref: ThemePref) {
   } catch {
     // A blocked store still leaves the page themed for this visit.
   }
-  applyThemePref(pref);
-  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  const apply = () => {
+    applyThemePref(pref);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  };
+  // Paper to near-black in one frame is a flash in a dark room, so the two
+  // grounds dissolve. Browsers without view transitions just switch.
+  if (typeof document.startViewTransition !== "function") return apply();
+  // A second press cuts the first dissolve short, which rejects its promise.
+  document.startViewTransition(apply).ready.catch(() => {});
 }
 
 /** Fires on this tab's toggle and on the same choice made in another tab. */

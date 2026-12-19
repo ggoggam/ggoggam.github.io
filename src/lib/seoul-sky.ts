@@ -122,49 +122,73 @@ function hhmm(t: number) {
   return `${String(k.getUTCHours()).padStart(2, "0")}:${String(k.getUTCMinutes()).padStart(2, "0")}`;
 }
 
-/** Midnight at the start of the Seoul day that contains `t`. */
-export function seoulMidnight(t: number) {
-  const k = new Date(t + KST);
-  return Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - KST;
+/** Minutes since midnight in Seoul. */
+export function seoulMinutes(t: number) {
+  return Math.floor((t + KST) / 60000) % 1440;
 }
 
 export type View = {
   sky: Sky;
-  /** The azimuth at the centre of the drawing. */
-  centre: number;
+  /** Which body the drawing faces, risen or about to. */
+  follow: "sun" | "moon";
+  /** Where that body stands, or where it will rise. */
+  az: number;
   /** One line for under the drawing: the time, the 절기, and what is in the sky. */
   note: string;
 };
 
+/** A body counts as up once its centre is half a degree under the horizon. */
+const UP = -0.5;
+
+/**
+ * The next of the sun and moon to rise after `t`, when both are down. The ten-minute steps
+ * only bracket the rise; it is then bisected to well under a second, because an answer that
+ * depended on where the steps fell would shake the view as `t` is scrubbed.
+ */
+function nextRise(t: number) {
+  const up = (q: Sky) => q.sun.alt > UP || q.moon.alt > UP;
+  for (let k = 1; k <= 180; k++) {
+    let hi = t + k * 600e3;
+    if (!up(sky(hi))) continue;
+    let lo = hi - 600e3;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (up(sky(mid))) hi = mid;
+      else lo = mid;
+    }
+    const q = sky(hi);
+    const follow = q.sun.alt > UP ? ("sun" as const) : ("moon" as const);
+    return { follow, az: q[follow].az, at: hi };
+  }
+  return null;
+}
+
 /**
  * Where to look at time `t`: toward the sun while it is up, else the moon, else where the
- * next of them will rise. `fov` sets how far off-centre the body sits.
+ * next of them will rise. `az` runs on smoothly until `follow` changes.
  */
-export function view(t: number, fov: number): View {
+export function view(t: number): View {
   const s = sky(t);
-  let body: Bearing | null = null;
+  let follow: View["follow"] = "sun";
+  let az = 180;
   let note = "";
-  if (s.sun.alt > -0.5) {
-    body = s.sun;
-    note = `해 고도 ${Math.round(s.sun.alt)}°`;
-  } else if (s.moon.alt > -0.5) {
-    body = s.moon;
+  if (s.sun.alt > UP) {
+    az = s.sun.az;
+    note = `해 고도 ${Math.max(0, Math.round(s.sun.alt))}°`;
+  } else if (s.moon.alt > UP) {
+    follow = "moon";
+    az = s.moon.az;
     note = `달 · 월령 ${Math.round(s.age)}일`;
   } else {
-    for (let k = 1; k <= 180 && !body; k++) {
-      const next = t + k * 600e3;
-      const q = sky(next);
-      if (q.sun.alt > 0) [body, note] = [q.sun, `해 ${hhmm(next)} 뜸`];
-      else if (q.moon.alt > 0) [body, note] = [q.moon, `달 ${hhmm(next)} 뜸`];
+    const rise = nextRise(t);
+    if (rise) {
+      ({ follow, az } = rise);
+      note = `${follow === "sun" ? "해" : "달"} ${hhmm(rise.at)} 뜸`;
     }
   }
   const k = new Date(t + KST);
   const stamp = `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${hhmm(t)}`;
-  return {
-    sky: s,
-    centre: norm((body?.az ?? 180) - fov * 0.16),
-    note: [stamp, s.term, note].filter(Boolean).join(" · "),
-  };
+  return { sky: s, follow, az, note: [stamp, s.term, note].filter(Boolean).join(" · ") };
 }
 
 // ---- Seoul from 노들섬

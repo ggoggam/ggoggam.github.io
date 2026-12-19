@@ -40,7 +40,7 @@ export default function PostList({ title, posts, selectedTag, onTagChange }: Pos
             </svg>
           </summary>
 
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+          <div className="-ml-2.5 mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
             <button
               type="button"
               onClick={() => onTagChange(undefined)}

@@ -48,7 +48,7 @@ surface is read under both daylight and a dark room.
 - A post's page carries a Giscus comment thread.
 - The home page shows the 6 most recent posts across both types and an unframed drawing:
   Seoul from 노들섬 on the 한강, facing the sun or the moon where it really is at load time.
-  The pointer scrubs through today in Seoul. It needs scripts to draw.
+  The pointer, a finger or the arrow keys scrub the hours around now. It needs scripts to draw.
 - One TIL (`gershgorin`) embeds an interactive canvas component and is the only post using KaTeX math.
 - Static hosting only: no server, no database, no image pipeline. Everything ships as prerendered
   HTML plus assets in `public/`.
