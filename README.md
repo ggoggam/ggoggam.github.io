@@ -42,14 +42,19 @@ src/
 content/        MDX blog and TIL posts
 vite/           Build-time plugin that reads post frontmatter
 public/         Static assets, and the editor in admin/
+auth/           Cloudflare Worker for the editor's GitHub sign-in
 ```
 
 ### Writing
 
-Posts are MDX files in `content/`, edited by hand or at [blog.ggoggam.dev/admin](https://blog.ggoggam.dev/admin/). The editor commits straight to `main`, which deploys. It has no accounts of its own: you sign in to GitHub, and only an account with write access to this repository can open or save anything. `public/admin/config.yml` lists the fields, `admin.css` gives the editor the site's colours and type, and `preview.js` draws the preview pane like a post, using the stylesheet of the deployed site.
+Posts are MDX files in `content/`, edited by hand or at [blog.ggoggam.dev/admin](https://blog.ggoggam.dev/admin/). The editor commits straight to `main`, which deploys. It has no accounts of its own: you sign in with GitHub, through the small Cloudflare Worker in `auth/`, and only an account with write access to this repository can open or save anything. `public/admin/config.yml` lists the fields, `admin.css` gives the editor the site's colours and type, and `preview.js` draws the preview pane like a post, using the stylesheet of the deployed site.
 
 A post appears once `published: true` is set. Set `updated:` after a real revision so the sitemap tells search engines to come back.
 
 ### Deployment
 
-Static site deployment to GitHub Pages is handled automatically via GitHub Actions (`.github/workflows/`).
+Static site deployment to GitHub Pages is handled automatically via GitHub Actions (`.github/workflows/`). The sign-in Worker is deployed by hand, from `auth/`:
+
+```bash
+bunx wrangler@4.171.1 deploy
+```

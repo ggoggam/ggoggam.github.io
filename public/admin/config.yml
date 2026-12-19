@@ -6,7 +6,8 @@ backend:
   name: github
   repo: ggoggam/ggoggam.github.io
   branch: main
-  auth_methods: [token]
+  # Signs in through the Worker in auth/. A pasted token still works without it.
+  base_url: https://cms-auth.ggoggam.dev
 
 site_url: https://blog.ggoggam.dev
 display_url: https://blog.ggoggam.dev
