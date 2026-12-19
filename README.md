@@ -1,15 +1,16 @@
 ## ggoggam.github.io
 
-Personal blog built with React, TanStack Router, and Vite. Content is authored in MDX with support for math rendering (KaTeX), syntax highlighting (Shiki), and GitHub Flavored Markdown.
+Personal blog built with TanStack Start, rendered to static HTML at build time. Content is authored in MDX with support for math rendering (KaTeX), syntax highlighting (Shiki), and GitHub Flavored Markdown.
 
 ### Tech Stack
 
 - **React 19** + **TypeScript**
-- **TanStack Router** (file-based routing)
-- **Vite 6** (build tooling)
+- **TanStack Start** (file-based routing, prerendering, sitemap)
+- **Vite 8** (build tooling)
 - **Tailwind CSS** (styling)
 - **MDX** with remark/rehype plugins (content)
 - **Giscus** (comments via GitHub Discussions)
+- **Sveltia CMS** (editor at `/admin/`)
 
 ### Development
 
@@ -22,7 +23,7 @@ bun install
 # Start dev server (Vite, http://localhost:5173)
 bun run dev
 
-# Build for production
+# Build for production, into dist/client
 bun run build
 
 # Lint and format
@@ -39,8 +40,15 @@ src/
   lib/          Utilities (content loading, image helpers)
   app/          Global styles
 content/        MDX blog and TIL posts
-public/         Static assets
+vite/           Build-time plugin that reads post frontmatter
+public/         Static assets, and the editor in admin/
 ```
+
+### Writing
+
+Posts are MDX files in `content/`, edited by hand or at [blog.ggoggam.dev/admin](https://blog.ggoggam.dev/admin/). The editor commits straight to `main`, which deploys. It has no accounts of its own: you sign in to GitHub, and only an account with write access to this repository can open or save anything. `public/admin/config.yml` lists the fields.
+
+A post appears once `published: true` is set. Set `updated:` after a real revision so the sitemap tells search engines to come back.
 
 ### Deployment
 
