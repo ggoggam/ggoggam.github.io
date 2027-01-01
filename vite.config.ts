@@ -70,6 +70,7 @@ function pages() {
 }
 
 export default defineConfig({
+  define: { __BUILD_YEAR__: new Date().getFullYear() },
   plugins: [
     tanstackStart({
       // GitHub Pages has no server, so every page is rendered at build time.
